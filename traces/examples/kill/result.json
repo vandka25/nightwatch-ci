@@ -1,0 +1,17 @@
+{
+  "run_id": "run-demo-kill-182138",
+  "outcome": "cancelled_by_kill_switch",
+  "classification": "none",
+  "severity": "medium",
+  "run_dir": "/home/hatch/workspace/nightwatch-ci/traces/runs/run-demo-kill-182138",
+  "incident": "/home/hatch/workspace/nightwatch-ci/traces/runs/run-demo-kill-182138/incident.md",
+  "trace": "/home/hatch/workspace/nightwatch-ci/traces/runs/run-demo-kill-182138/trace.jsonl",
+  "budget": {
+    "steps_used": 2,
+    "steps_max": 25,
+    "seconds_used": 8.6,
+    "seconds_max": 600,
+    "fix_attempts_used": 0,
+    "fix_attempts_max": 2
+  }
+}

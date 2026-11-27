@@ -1,0 +1,18 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-8.3.4, pluggy-1.5.0
+rootdir: /home/runner/work/notice-board/notice-board
+collected 1 item
+
+tests/test_app.py E                                                    [100%]
+
+==================================== ERRORS ====================================
+______________________ ERROR collecting tests/test_app.py _______________________
+ImportError while importing test module 'tests/test_app.py'.
+tests/test_app.py:1: in <module>
+    from app import shout
+app.py:3: in <module>
+    from rich import print as rprint
+E   ModuleNotFoundError: No module named 'rich'
+=========================== short test summary info ============================
+ERROR tests/test_app.py
+1 error in 0.10s

@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nightwatch-ci"
+version = "0.1.0"
+description = "The CI first responder you can walk away from, and it knows when to stop."
+requires-python = ">=3.12"
+license = { text = "MIT" }
+
+[project.scripts]
+nightwatch = "nightwatch.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

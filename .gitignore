@@ -1,0 +1,12 @@
+*.pyc
+__pycache__/
+.pytest_cache/
+.env
+traces/runs/
+traces/live.json
+demo/*/.git
+.venv-dev/
+*.egg-info/
+build/
+dist/
+.venv/

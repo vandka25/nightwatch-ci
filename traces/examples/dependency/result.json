@@ -1,0 +1,17 @@
+{
+  "run_id": "run-20261127-182116-a4875b",
+  "outcome": "fixed",
+  "classification": "dependency",
+  "severity": "low",
+  "run_dir": "/home/hatch/workspace/nightwatch-ci/traces/runs/run-20261127-182116-a4875b",
+  "incident": "/home/hatch/workspace/nightwatch-ci/traces/runs/run-20261127-182116-a4875b/incident.md",
+  "trace": "/home/hatch/workspace/nightwatch-ci/traces/runs/run-20261127-182116-a4875b/trace.jsonl",
+  "budget": {
+    "steps_used": 6,
+    "steps_max": 25,
+    "seconds_used": 13.7,
+    "seconds_max": 600,
+    "fix_attempts_used": 1,
+    "fix_attempts_max": 2
+  }
+}
