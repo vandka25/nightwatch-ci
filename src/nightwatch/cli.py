@@ -136,11 +136,25 @@ def cmd_replay(args: argparse.Namespace) -> int:
     if not trace_path.is_file():
         print(f"trace not found: {trace_path}", file=sys.stderr)
         return 2
-    events = [json.loads(line) for line in trace_path.read_text(encoding="utf-8").splitlines() if line.strip()]
+    events = []
+    bad_lines = 0
+    for line in trace_path.read_text(encoding="utf-8", errors="replace").splitlines():
+        if not line.strip():
+            continue
+        try:
+            events.append(json.loads(line))
+        except json.JSONDecodeError:
+            bad_lines += 1
+    if bad_lines:
+        print(f"warning: skipped {bad_lines} unreadable trace line(s)", file=sys.stderr)
+    if not events:
+        print("trace has no readable events", file=sys.stderr)
+        return 2
     print(f"{len(events)} events")
     for event in events:
         tool = f" ({event['tool']})" if event.get("tool") else ""
-        print(f"{event['elapsed_seconds']:>7.2f}s [{event['step']}] {event['event']}{tool}")
+        elapsed = event.get("elapsed_seconds", "?")
+        print(f"{elapsed:>7} [{event.get('step', '?')}] {event.get('event', '?')}{tool}")
     return 0
 
 

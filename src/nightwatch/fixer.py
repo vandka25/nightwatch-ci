@@ -14,7 +14,7 @@ from pathlib import Path
 
 from .policy import PIN_ALLOWLIST, PolicyViolation, validate_diff
 
-OFF_BY_ONE = re.compile(r"^(?P<indent>\s*)return (?P<expr>.+?) \+ 1\s*$", re.MULTILINE)
+OFF_BY_ONE = re.compile(r"^(?P<indent>\s*)return (?P<expr>.+?) \+ 1[ \t]*$", re.MULTILINE)
 
 
 def _write(path: Path, text: str) -> None:

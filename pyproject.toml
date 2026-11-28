@@ -14,3 +14,8 @@ nightwatch = "nightwatch.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.pytest.ini_options]
+markers = [
+    "slow: takes minutes (a real 120s command timeout, a full clean run)",
+]

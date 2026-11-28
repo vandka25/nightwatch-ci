@@ -93,6 +93,7 @@ def run_agent(
     classification = None
     severity = "medium"
     evidence: list[str] = []
+    extra_evidence: list[str] = []
     actions: list[str] = []
     verification = "Not verified."
     follow_up: list[str] = []
@@ -115,7 +116,9 @@ def run_agent(
         stop_check("INTAKE")
         log_text = ""
         if log_file is not None:
-            raw = log_file.read_bytes()[:MAX_LOG_BYTES]
+            # Bounded read: a huge log must not fill memory before the cap.
+            with open(log_file, "rb") as fh:
+                raw = fh.read(MAX_LOG_BYTES)
             log_text = raw.decode("utf-8", errors="replace")
             tracer.event("INTAKE", "log_read", {"path": str(log_file), "bytes": len(raw)})
         else:
@@ -184,6 +187,14 @@ def run_agent(
                 "returncode": dep_install.returncode,
                 "stderr_tail": dep_install.stderr[-500:],
             })
+            if dep_install.returncode != 0:
+                # Do not silently swallow a failed requirements install.
+                # The run continues so pytest can show the real failure,
+                # but the report must say the install failed.
+                extra_evidence.append(
+                    f"requirements install failed (exit {dep_install.returncode}); "
+                    "see the trace for the pip output"
+                )
 
         repro1 = runner.run([vpy, "-m", "pytest", "-q"], cwd=sandbox, timeout=120, step="REPRODUCE")
         if repro1.cancelled or kill_switch.check():
@@ -334,6 +345,7 @@ def run_agent(
     finally:
         kill_switch.stop()
 
+    evidence.extend(extra_evidence)
     tracer.step("REPORT", "report_written", {"outcome": outcome})
     incident = write_incident(run_dir, {
         "run_id": run_id,

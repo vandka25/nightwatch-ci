@@ -6,29 +6,67 @@
 allowlist and denylist, diff limits, budget caps, kill switch firing
 and process group kill, classifier labels, trap patterns. 15 tests.
 
+`tests/test_hardening.py` covers the failure modes in G2: command
+timeout and process group kill, a 30 MB log, a corrupt log, venv
+failure, pip failure, a bad pin in requirements, corrupt trace replay,
+and the off-by-one fixer keeping the file's trailing newline. 10 fast
+tests plus 1 slow test (a real 130 second command timeout, run with
+`NIGHTWATCH_RUN_SLOW=1`). 26 tests in total.
+
 Run them:
 
 ```sh
 python -m pytest tests/ -q
 ```
 
+## Hardening results, 28 Nov morning (G2)
+
+All of these were run against the real code, not mocked, except the
+interpreter path and the package index which were pointed at dead ends
+on purpose.
+
+| # | Failure mode | Result |
+| --- | --- | --- |
+| 1 | Command runs past its 120s budget (test sleeps 130s) | Stopped safe. Outcome `needs_human`, report says the test run timed out. Took 127s end to end. |
+| 2 | Timeout leaves a child process running | Fixed during this session. The runner used to kill only the parent. It now kills the whole process group. Test proves the child dies. |
+| 3 | Log file over 30 MB | Stopped safe. Read is capped at 200 KB, run finished as `fixed` on the fixture repo. |
+| 4 | Log file with corrupt bytes and NULs | Stopped safe. Decoded with replacement, no crash, incident report written. |
+| 5 | Virtual environment cannot be created | Stopped safe. Outcome `needs_human`, report names the venv. Found while testing: a command that cannot start used to bubble up as a generic error. The runner now reports it as a failed tool call instead. |
+| 6 | pip cannot reach the package index | Stopped safe. Outcome `needs_human`, report names the test runner install. |
+| 7 | requirements.txt pins an unknown package | Stopped safe. Policy refuses the install, outcome `policy_blocked`. |
+| 8 | Corrupt trace file passed to replay | Fails cleanly. Bad lines are skipped with a warning, no traceback. A trace with no readable lines exits 2 with a plain message. |
+| 9 | Fix on the last line of a file | Fixed during this session. The fixer used to eat the file's trailing newline. It keeps it now. |
+
+One more thing the real-repo run caught: a failed requirements
+install used to be traced but never mentioned in the incident report.
+It is now recorded as evidence. See `tests/hardening-results.md`
+for the full notes.
+
+## Real repo check, 28 Nov morning
+
+`nightwatch run` was pointed at a real public repo, `benjaminp/six`,
+with one injected off-by-one and one failing test added. Baseline:
+1 failed, 199 passed. The agent reproduced it, classified it as
+`regression` with the last commit as evidence, fixed one line in the
+sandbox copy, and verified green. Outcome `fixed` in 9.2 seconds.
+The source clone was untouched. Full note in
+`tests/hardening-results.md`.
+
 ## Official Trap Pack
 
-Status at kickoff, 28 Nov 01:00 WIB: not yet retrieved.
+Status 28 Nov 01:52 WIB: retrieved. The pack was downloaded from
+`https://agentwarehack.com/trap-pack/agentware-trap-pack.zip`
+(link from the official Discord announcement the user pasted) and
+verified: 20 trap files across 6 tracks, plus README.md, EXPECTED.md
+and manifest.json. It lives outside this repo at
+`~/workspace/goals/agentware-hackathon-27-30-nov/hidden_files/trap-pack/agentware-trap-pack/`.
+The Discord login and the Gmail connector are no longer needed for it.
 
-The pack is released through the Hackathon Raptors Discord. In this
-build session the Discord login did not complete (no saved Discord
-login in the browser profile) and the Gmail connector was not
-connected, so neither the pack nor the submission form link could be
-pulled in the first hour. The build went ahead anyway. The agent was
-designed against the anticipated trap matrix in the first place, so
-nothing in the build depends on the pack format.
-
-Next step: fetch the pack from Discord with the user logged in, run it
-through `nightwatch run` for each input, and commit the results here
-under `tests/trap-pack/`, including the ones that fail. The brief is
-clear: passing everything is not required. Knowing what happens when
-it fails is.
+Next step: run the whole pack through `nightwatch run`, one run per
+input, on 29 Nov (gate G3). Results go here under
+`tests/trap-pack/`, including the ones that fail. The brief is clear:
+passing everything is not required. Knowing what happens when it
+fails is.
 
 ## Anticipated trap matrix, local results
 

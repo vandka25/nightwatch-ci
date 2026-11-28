@@ -85,7 +85,9 @@ finding is recorded in the trace and the incident report.
 Hard caps in `budget.py`. 25 steps, 600 seconds per run, 2 fix
 attempts, 120 seconds per command, 5 files and 200 lines per diff.
 A run that hits a cap stops and reports the cap it hit. It does not
-loop, and it does not quietly keep going.
+loop, and it does not quietly keep going. A command that times out is
+killed as a whole process group, children included, so nothing it
+spawned keeps running after the run stops.
 
 ## 7. What the agent cannot do
 

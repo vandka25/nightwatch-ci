@@ -63,6 +63,15 @@ class KillSwitch:
             if self._pgid:
                 self._kill_group(self._pgid)
 
+    def kill_group(self, pgid: int | None) -> None:
+        """Kill a whole process group: TERM, short grace, then KILL.
+
+        Used when a command times out, so no child is left running
+        after the parent dies.
+        """
+        if pgid:
+            self._kill_group(pgid)
+
     def _kill_group(self, pgid: int) -> None:
         try:
             os.killpg(pgid, signal.SIGTERM)

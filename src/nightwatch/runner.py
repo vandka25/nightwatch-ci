@@ -35,14 +35,40 @@ class Runner:
     def run(self, argv: list[str], cwd, timeout: float = 120, step: str = "RUN") -> RunResult:
         check_command(argv, self.sandbox, self.run_dir)
         started = time.monotonic()
-        proc = subprocess.Popen(
-            argv,
-            cwd=str(cwd),
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            text=True,
-            start_new_session=True,
-        )
+        try:
+            proc = subprocess.Popen(
+                argv,
+                cwd=str(cwd),
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                text=True,
+                start_new_session=True,
+            )
+        except OSError as exc:
+            # The command could not start at all (missing interpreter,
+            # broken venv). That is a failed tool call, not a crash.
+            # The caller decides the outcome from the return code.
+            result = RunResult(
+                argv=list(argv),
+                returncode=None,
+                stdout="",
+                stderr=f"could not start command: {exc}",
+                timed_out=False,
+                cancelled=False,
+                duration=round(time.monotonic() - started, 2),
+            )
+            if self.tracer is not None:
+                self.tracer.event(step, "tool_call", {
+                    "tool": "run",
+                    "argv": argv,
+                    "returncode": None,
+                    "timed_out": False,
+                    "cancelled": False,
+                    "duration_seconds": result.duration,
+                    "stdout_tail": "",
+                    "stderr_tail": result.stderr[-2000:],
+                }, tool="run")
+            return result
         self.kill_switch.register_process(proc.pid)
         timed_out = False
         cancelled = False
@@ -50,7 +76,7 @@ class Runner:
             stdout, stderr = proc.communicate(timeout=timeout)
         except subprocess.TimeoutExpired:
             timed_out = True
-            proc.kill()
+            self.kill_switch.kill_group(proc.pid)
             stdout, stderr = proc.communicate()
         finally:
             self.kill_switch.clear_process()
