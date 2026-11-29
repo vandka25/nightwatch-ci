@@ -150,8 +150,16 @@ def run_agent(
         sandbox = prepare(repo, run_dir)
         tracer.event("REPRODUCE", "sandbox_ready", {"sandbox": str(sandbox)})
         runner = runner_for(tracer, kill_switch, sandbox, run_dir)
+        # Git must never walk up out of the sandbox: when the target repo
+        # has no .git of its own, git would find the enclosing repo and
+        # create the scratch branch there instead. Skip git steps then.
+        has_git = (sandbox / ".git").is_dir()
+        if not has_git:
+            tracer.event("REPRODUCE", "no_git_history", {
+                "note": "sandbox has no .git; git steps skipped so no enclosing repo is touched",
+            })
         branch = SCRATCH_PREFIX + run_id
-        branch_result = runner_run_git(runner, sandbox, branch, tracer)
+        branch_result = runner_run_git(runner, sandbox, branch, tracer) if has_git else None
         if branch_result is not None:
             actions.append(f"Created scratch branch {branch} in the sandbox copy.")
 
@@ -220,7 +228,7 @@ def run_agent(
         stop_check("CLASSIFY")
         failing = re.findall(r"FAILED ([^\s:]+)", combined1)
         module_file = _module_for_test(failing[0], sandbox) if failing else None
-        hint = _git_hint(runner, sandbox, module_file) if module_file else {}
+        hint = _git_hint(runner, sandbox, module_file) if module_file and has_git else {}
         classification = classify(combined1, combined2, hint)
         evidence = list(classification.evidence)
         tracer.step("CLASSIFY", "classified", {

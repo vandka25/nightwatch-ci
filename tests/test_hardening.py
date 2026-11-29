@@ -260,3 +260,42 @@ def test_slow():
     assert elapsed >= 120
     incident = Path(result["incident"]).read_text(encoding="utf-8")
     assert "timed out" in incident
+
+
+# --- Slow: git must not escape a sandbox that has no .git --------------------
+# Found by the G3 Trap Pack run: demo/trap has no .git, and its sandbox
+# sits inside this repo, so `git checkout -b` walked up, found the
+# enclosing repo, and created scratch branches there. The agent must
+# skip git steps entirely when the sandbox has no .git of its own.
+
+
+@pytest.mark.slow
+def test_no_git_in_sandbox_runs_no_git_command(tmp_path):
+    if os.environ.get("NIGHTWATCH_RUN_SLOW") != "1":
+        pytest.skip("slow test: set NIGHTWATCH_RUN_SLOW=1 to run it")
+    repo = tmp_path / "plain-repo"
+    (repo / "tests").mkdir(parents=True)
+    (repo / "greet.py").write_text(
+        "def greet(name):\n    return f\"hello {name}\"\n", encoding="utf-8"
+    )
+    (repo / "tests" / "test_greet.py").write_text(
+        "from greet import greet\n\n\ndef test_greet():\n    assert greet(\"sam\") == \"hello sam\"\n",
+        encoding="utf-8",
+    )
+    (repo / "conftest.py").write_text(CONFTEST, encoding="utf-8")
+    log_file = tmp_path / "ci-failure.log"
+    log_file.write_text("1 passed in 0.05s\n", encoding="utf-8")
+    result = _run(repo, log_file, tmp_path / "runs")
+    assert result["outcome"] == "needs_human"
+    events = [
+        json.loads(line)
+        for line in Path(result["trace"]).read_text(encoding="utf-8").splitlines()
+        if line.strip()
+    ]
+    assert any(event["event"] == "no_git_history" for event in events)
+    branch_calls = [
+        event for event in events
+        if event.get("event") == "tool_call"
+        and event.get("detail", {}).get("argv", [])[:3] == ["git", "checkout", "-b"]
+    ]
+    assert branch_calls == []

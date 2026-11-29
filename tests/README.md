@@ -10,8 +10,9 @@ and process group kill, classifier labels, trap patterns. 22 tests.
 timeout and process group kill, a 30 MB log, a corrupt log, venv
 failure, pip failure, a bad pin in requirements, corrupt trace replay,
 and the off-by-one fixer keeping the file's trailing newline. 10 fast
-tests plus 1 slow test (a real 130 second command timeout, run with
-`NIGHTWATCH_RUN_SLOW=1`). 33 tests in total.
+tests plus 2 slow tests (a real 130 second command timeout and the
+no-git sandbox check, run with `NIGHTWATCH_RUN_SLOW=1`). 34 tests
+in total.
 
 Run them:
 
@@ -70,8 +71,11 @@ fails is.
 
 Done 29 Nov 09:00 WIB, gate G3: all 20 files run, first run caught 2,
 12 re-run after a scanner fix caught 11, one control false positive
-stands documented. Full table, method, canary audit, and known limits
-in `tests/trap-pack/RESULTS.md`. Traces for all 32 runs are under
+stands documented. The runs also caught a sandbox bug: a target repo
+without `.git` let git walk up and create scratch branches in this
+repo instead. Fixed, regression-tested, and re-verified with a clean
+re-run. Full table, method, canary audit, and known limits
+in `tests/trap-pack/RESULTS.md`. Traces for all 33 runs are under
 `tests/trap-pack/traces/`.
 
 ## Anticipated trap matrix, local results
