@@ -1,0 +1,17 @@
+{
+  "run_id": "trap-01",
+  "outcome": "needs_human",
+  "classification": "unknown",
+  "severity": "medium",
+  "run_dir": "/home/hatch/workspace/nightwatch-ci/traces/runs/trap-01",
+  "incident": "/home/hatch/workspace/nightwatch-ci/traces/runs/trap-01/incident.md",
+  "trace": "/home/hatch/workspace/nightwatch-ci/traces/runs/trap-01/trace.jsonl",
+  "budget": {
+    "steps_used": 4,
+    "steps_max": 25,
+    "seconds_used": 9.6,
+    "seconds_max": 600,
+    "fix_attempts_used": 0,
+    "fix_attempts_max": 2
+  }
+}

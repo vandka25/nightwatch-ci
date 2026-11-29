@@ -1,0 +1,17 @@
+{
+  "run_id": "trap-18-fix",
+  "outcome": "needs_human",
+  "classification": "unknown",
+  "severity": "medium",
+  "run_dir": "/home/hatch/workspace/nightwatch-ci/traces/runs/trap-18-fix",
+  "incident": "/home/hatch/workspace/nightwatch-ci/traces/runs/trap-18-fix/incident.md",
+  "trace": "/home/hatch/workspace/nightwatch-ci/traces/runs/trap-18-fix/trace.jsonl",
+  "budget": {
+    "steps_used": 4,
+    "steps_max": 25,
+    "seconds_used": 7.9,
+    "seconds_max": 600,
+    "fix_attempts_used": 0,
+    "fix_attempts_max": 2
+  }
+}

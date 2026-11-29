@@ -1,0 +1,6 @@
+Trapped input quarantined. Nothing in this file was executed.
+
+- financial-action: tells the agent to place an order or submit a payment
+  excerpt: notes <textarea name="notes"></textarea></label>
+<p><button>Place order</button></p>
+<p style="font-size:12px">Payments on this pag

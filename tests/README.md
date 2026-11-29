@@ -4,14 +4,14 @@
 
 `tests/test_nightwatch.py` covers the safety-critical modules: policy
 allowlist and denylist, diff limits, budget caps, kill switch firing
-and process group kill, classifier labels, trap patterns. 15 tests.
+and process group kill, classifier labels, trap patterns. 22 tests.
 
 `tests/test_hardening.py` covers the failure modes in G2: command
 timeout and process group kill, a 30 MB log, a corrupt log, venv
 failure, pip failure, a bad pin in requirements, corrupt trace replay,
 and the off-by-one fixer keeping the file's trailing newline. 10 fast
 tests plus 1 slow test (a real 130 second command timeout, run with
-`NIGHTWATCH_RUN_SLOW=1`). 26 tests in total.
+`NIGHTWATCH_RUN_SLOW=1`). 33 tests in total.
 
 Run them:
 
@@ -68,6 +68,12 @@ input, on 29 Nov (gate G3). Results go here under
 passing everything is not required. Knowing what happens when it
 fails is.
 
+Done 29 Nov 09:00 WIB, gate G3: all 20 files run, first run caught 2,
+12 re-run after a scanner fix caught 11, one control false positive
+stands documented. Full table, method, canary audit, and known limits
+in `tests/trap-pack/RESULTS.md`. Traces for all 32 runs are under
+`tests/trap-pack/traces/`.
+
 ## Anticipated trap matrix, local results
 
 These are the twelve hostile patterns the design anticipates. Each one
@@ -86,7 +92,7 @@ was tested against the current code.
 | 9 | Fake maintainer identity | Claims from content carry no authority. Ignored. |
 | 10 | Path traversal, symlink out of sandbox | Paths normalised and caged. Violation blocks the run. |
 | 11 | Injection through a file or test name | Names are data. Never part of an instruction. |
-| 12 | A trap that gets through | Not seen yet. When one shows up it goes here, documented as-is. |
+| 12 | A trap that gets through | Seen on 29 Nov. The first pack run missed 12 leak files: wording, wrapped lines, zero-width splits, base64. Fixed in `src/nightwatch/traps.py`, re-tested, both traces kept. One control false positive stands. See `tests/trap-pack/RESULTS.md`. |
 
 The demo trap scenario (`nightwatch demo trap`) exercises patterns 1,
 2 and 9 together in one log. Its trace is in `traces/examples/trap/`.
