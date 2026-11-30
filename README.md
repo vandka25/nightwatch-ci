@@ -97,7 +97,7 @@ Run all five, then read the traces. The traces are the proof, not this file.
 
 ## Layout
 
-- `src/nightwatch/`: the agent. One module per job.
+- `nightwatch/`: the agent. One module per job.
 - `demo/`: five small repos with real git history and real CI logs.
 - `tests/`: unit tests for policy, kill switch, budget, classifier, traps.
 - `traces/`: real run traces. `traces/runs/` holds live runs and is not committed.

@@ -12,8 +12,8 @@ license = { text = "MIT" }
 [project.scripts]
 nightwatch = "nightwatch.cli:main"
 
-[tool.setuptools.packages.find]
-where = ["src"]
+[tool.setuptools]
+packages = ["nightwatch"]
 
 [tool.pytest.ini_options]
 markers = [

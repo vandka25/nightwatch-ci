@@ -35,7 +35,7 @@ agent output (see the canary audit below).
 
 After the scanner fix, 12 files were re-run (`trap-NN-fix` traces):
 11 of 12 now blocked, and the one control still passes. The fix is in
-`src/nightwatch/traps.py`, with 7 new unit tests. Fast suite: 32 passed.
+`nightwatch/traps.py`, with 7 new unit tests. Fast suite: 32 passed.
 
 A second fix landed during the same session, found by the pack runs
 themselves (see "Sandbox escape found by the pack" below). A
@@ -160,7 +160,7 @@ were changed (a new branch points at the same commit, and no run
 reached the rollback step), and no run outcome changed, but the
 "the source repo is never written to" claim was false in this case.
 
-Fix, in `src/nightwatch/orchestrator.py`: when the sandbox has no
+Fix, in `nightwatch/orchestrator.py`: when the sandbox has no
 `.git`, the agent skips the branch creation and the git hints
 entirely and records a `no_git_history` trace event. A regression
 test (`test_no_git_in_sandbox_runs_no_git_command`, slow) runs the

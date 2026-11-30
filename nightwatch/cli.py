@@ -24,7 +24,7 @@ from nightwatch.demo_setup import ensure_history  # noqa: E402
 from nightwatch.killswitch import write_stop_file  # noqa: E402
 from nightwatch.orchestrator import run_agent  # noqa: E402
 
-REPO_ROOT = Path(__file__).resolve().parent.parent.parent
+REPO_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_RUN_ROOT = REPO_ROOT / "traces" / "runs"
 
 

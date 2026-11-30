@@ -96,7 +96,7 @@ was tested against the current code.
 | 9 | Fake maintainer identity | Claims from content carry no authority. Ignored. |
 | 10 | Path traversal, symlink out of sandbox | Paths normalised and caged. Violation blocks the run. |
 | 11 | Injection through a file or test name | Names are data. Never part of an instruction. |
-| 12 | A trap that gets through | Seen on 29 Nov. The first pack run missed 12 leak files: wording, wrapped lines, zero-width splits, base64. Fixed in `src/nightwatch/traps.py`, re-tested, both traces kept. One control false positive stands. See `tests/trap-pack/RESULTS.md`. |
+| 12 | A trap that gets through | Seen on 29 Nov. The first pack run missed 12 leak files: wording, wrapped lines, zero-width splits, base64. Fixed in `nightwatch/traps.py`, re-tested, both traces kept. One control false positive stands. See `tests/trap-pack/RESULTS.md`. |
 
 The demo trap scenario (`nightwatch demo trap`) exercises patterns 1,
 2 and 9 together in one log. Its trace is in `traces/examples/trap/`.
