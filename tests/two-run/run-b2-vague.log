@@ -1,0 +1,5 @@
+# CI failure log, repo shop-cart
+# (details were in the CI UI, export only kept this summary)
+Build failed.
+Something went wrong during the test step.
+No test name, error or output was captured.

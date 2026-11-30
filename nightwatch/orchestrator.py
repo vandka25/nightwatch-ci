@@ -415,7 +415,7 @@ def _describe_failure(classification, output: str) -> str:
         "environment": "The run cannot start: something in the environment is missing.",
         "test-bug": "The test itself looks wrong, not the code under test.",
         "code-bug": "The code under test has a defect that is not a regression.",
-        "unknown": "The CI failure reproduced, but the cause is not clear from the evidence.",
+        "unknown": "The cause is not clear from the evidence. See the evidence list for what reproduction actually showed.",
     }
     base = labels.get(classification.label, "Failure reproduced.")
     failing = re.findall(r"FAILED ([^\s:]+)", output)

@@ -1,0 +1,18 @@
+# CI failure log, repo shop-cart
+# Reproduce: run the test suite
+============================= test session starts ==============================
+platform linux
+collected 2 items
+
+tests/test_calc.py F.                                                    [100%]
+
+=================================== FAILURES ===================================
+
+    def test_...():
+>       assert ... == ...
+E       AssertionError
+
+tests/test_calc.py: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_calc.py - assertion failed
+1 failed, 1 passed in 0.12s
